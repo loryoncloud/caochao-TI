@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>曹超TI | 人格测试</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+:root {
+  --bg: #0a0a0f;
+  --surface: #13131a;
+  --border: #22223a;
+  --accent: #7c6af0;
+  --accent2: #f06a9c;
+  --text: #e8e8f0;
+  --muted: #6b6b8a;
+  --gold: #ffd700;
+}
+body { font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; overflow-x: hidden; }
+.container { max-width: 600px; margin: 0 auto; padding: 20px; min-height: 100vh; }
+header { text-align: center; padding: 40px 0 20px; }
+h1 { font-size: 2.4em; font-weight: 900; background: linear-gradient(135deg, var(--accent), var(--accent2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; letter-spacing: -1px; }
+.subtitle { color: var(--muted); margin-top: 8px; font-size: 0.9em; }
+.tag { display: inline-block; background: var(--accent); color: white; font-size: 0.65em; padding: 2px 8px; border-radius: 20px; margin-top: 12px; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 28px; margin: 20px 0; }
+.progress-wrap { margin-bottom: 24px; }
+.progress-text { font-size: 0.8em; color: var(--muted); margin-bottom: 6px; display: flex; justify-content: space-between; }
+.progress-bar { height: 4px; background: var(--border); border-radius: 4px; overflow: hidden; }
+.progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent2)); border-radius: 4px; transition: width 0.4s ease; }
+.qnum { font-size: 0.75em; color: var(--accent); margin-bottom: 8px; font-weight: 600; }
+.question { font-size: 1.05em; line-height: 1.6; margin-bottom: 20px; color: var(--text); }
+.options { display: flex; flex-direction: column; gap: 10px; }
+.option { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; cursor: pointer; transition: all 0.2s; font-size: 0.95em; line-height: 1.5; text-align: left; color: var(--text); }
+.option:hover { border-color: var(--accent); background: #1a1a2a; }
+.option.selected { border-color: var(--accent); background: rgba(124,106,240,0.15); color: white; }
+.btn { width: 100%; padding: 16px; background: linear-gradient(135deg, var(--accent), var(--accent2)); color: white; border: none; border-radius: 12px; font-size: 1em; font-weight: 700; cursor: pointer; margin-top: 16px; transition: opacity 0.2s; }
+.btn:hover { opacity: 0.88; }
+.btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.result { display: none; text-align: center; }
+.result.active { display: block; }
+.result-type { font-size: 2.8em; font-weight: 900; background: linear-gradient(135deg, var(--gold), #ff9500); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin: 10px 0; }
+.result-match { color: var(--muted); font-size: 0.9em; margin-bottom: 20px; }
+.result-desc { text-align: left; background: var(--bg); border-radius: 12px; padding: 20px; line-height: 1.8; color: #c8c8d8; font-size: 0.95em; margin-bottom: 20px; }
+.dimensions { margin-top: 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; text-align: left; }
+.dim { background: var(--bg); border-radius: 8px; padding: 10px 12px; font-size: 0.78em; }
+.dim-name { color: var(--muted); margin-bottom: 4px; }
+.dim-bar { height: 3px; background: var(--border); border-radius: 3px; margin-bottom: 4px; overflow: hidden; }
+.dim-fill { height: 100%; background: var(--accent); border-radius: 3px; }
+.dim-val { font-size: 0.85em; font-weight: 600; }
+.share-btn { background: #25D366; margin-top: 12px; }
+.disclaimer { text-align: center; color: var(--muted); font-size: 0.75em; margin-top: 20px; line-height: 1.6; }
+.watermark { text-align: center; color: var(--muted); font-size: 0.7em; margin-top: 24px; opacity: 0.4; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+.fade-in { animation: fadeIn 0.4s ease; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>曹超TI</h1>
+    <p class="subtitle">上海高三 · 青春人格测试</p>
+    <span class="tag">15维度 · 27种人格 · 仅供娱乐</span>
+  </header>
+
+  <div id="start-screen" class="card fade-in">
+    <p style="color:#c8c8d8;line-height:1.8;font-size:0.95em;margin-bottom:20px">MBTI 已经过时了。<br>曹超TI——专属于这个时代的青年人格测试。</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px;font-size:0.85em;color:var(--muted)">
+      <div>📋 31道基础题</div>
+      <div>🔮 1道隐藏触发题</div>
+      <div>🧠 15维度评分</div>
+      <div>🎲 27种人格结局</div>
+    </div>
+    <button class="btn" onclick="startTest()">开始测试 →</button>
+  </div>
+
+  <div id="question-screen" style="display:none">
+    <div class="card fade-in">
+      <div class="progress-wrap">
+        <div class="progress-text"><span>答题进度</span><span id="progress-label">0 / 31</span></div>
+        <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+      </div>
+      <div class="qnum" id="qnum"></div>
+      <div class="question" id="question-text"></div>
+      <div class="options" id="options"></div>
+      <button class="btn" id="next-btn" onclick="nextQuestion()" disabled>下一题 →</button>
+    </div>
+  </div>
+
+  <div id="hidden-screen" style="display:none">
+    <div class="card fade-in" style="text-align:center">
+      <p style="color:var(--accent);font-size:1.1em;margin-bottom:16px">🤔 最后一道...</p>
+      <p id="hidden-q-text" style="font-size:1.05em;line-height:1.7;margin-bottom:20px"></p>
+      <div class="options" id="hidden-options"></div>
+      <button class="btn" id="hidden-next-btn" onclick="finishHidden()" disabled>查看结果 →</button>
+    </div>
+  </div>
+
+  <div id="result-screen" class="card result fade-in" style="display:none">
+    <p style="color:var(--muted);font-size:0.85em">你的主类型</p>
+    <div class="result-type" id="result-type"></div>
+    <p class="result-match" id="result-match"></p>
+    <div class="result-desc" id="result-desc"></div>
+    <div class="dimensions" id="dimensions"></div>
+    <button class="btn share-btn" onclick="shareResult()">📤 分享结果</button>
+    <button class="btn" onclick="restart()">再测一次</button>
+    <p class="disclaimer">本测试仅供娱乐，不适合作为诊断、面试、相亲、分手、招魂或算命的依据。</p>
+  </div>
+</div>
+<p class="watermark">基于 SBTI 框架 · 曹超TI 2026</p>
+
+<script>
+const QUESTIONS = [
+  { q:"早上闹钟响了，你的反应是？", opts:["再睡五分钟","挣扎着爬起来","直接关掉继续睡","已经醒了在刷手机","看心情"], dim:"S1" },
+  { q:"看到同学成绩比你好时，你的第一反应是？", opts:["无所谓，关我屁事","有点酸但假装没事","默默把他拉黑","无所谓但会偷偷努力","wc凭什么"], dim:"S1" },
+  { q:"你清楚地知道自己想要什么吗？", opts:["完全不知道","大概知道","非常清楚","每天都在变","从来没想过"], dim:"S2" },
+  { q:"你对自己未来的规划是？", opts:["走一步看一步","有清晰的路线图","完全没有","大致有个方向","每天都改一次"], dim:"S2" },
+  { q:"你觉得自己很牛逼吗？", opts:["是的，我超棒","偶尔觉得","从来不觉得","有时觉得有时觉得一般","我就是个垃圾"], dim:"S3" },
+  { q:"别人对你的评价重要吗？", opts:["完全不重要","重要得要死","偶尔重要","几乎不重要","只对喜欢的人重要"], dim:"S3" },
+  { q:"你的微信消息回复速度是？", opts:["秒回","看心情回","从来不回","当天必回","看对方是谁回"], dim:"E1" },
+  { q:"被放鸽子时，你会？", opts:["算了无所谓","下次再也不约了","当场发飙","算了但会记仇","下次也放他鸽子"], dim:"E1" },
+  { q:"你对朋友的要求是？", opts:["没有要求，是朋友就行","必须志同道合","宁缺毋滥","够义气就行","越多越好"], dim:"E2" },
+  { q:"朋友找你借钱，你会？", opts:["直接说没有","看关系借一点","当然借","委婉拒绝","看情况威胁他"], dim:"E2" },
+  { q:"你享受独处吗？", opts:["完全享受一个人的感觉","离不开朋友","偶尔独处偶尔社交","必须有人陪","独处会死"], dim:"E3" },
+  { q:"你在社交场合的状态是？", opts:["话很多，很能聊","观察别人多于说话","能躲就躲","偶尔主动社交","人来疯"], dim:"E3" },
+  { q:"你的学习/工作效率是？", opts:["deadline就是第一生产力","非常高效","永远在拖延","DDL战士但质量高","能不做就不做"], dim:"A1" },
+  { q:"当你制定了一个计划，你会？", opts:["完美执行","从来不执行","执行一半","每天改计划","知道计划赶不上变化"], dim:"A1" },
+  { q:"你对\"成功\"的定义是？", opts:["有钱","做自己喜欢的事","超过别人","家庭幸福","没想过"], dim:"A2" },
+  { q:"考试考砸了，你会？", opts:["下次继续考砸","总结教训下次考好","假装没发生过","分析原因崩溃一下","无所谓反正不是高考"], dim:"A2" },
+  { q:"你容易嫉妒别人吗？", opts:["完全不会","经常嫉妒","偶尔","说不清","每次都"], dim:"A3" },
+  { q:"当别人超过你时，你会？", opts:["默默努力超过他","无所谓各有各的路","羡慕然后摆烂","研究他怎么做到的","wc他凭什么"], dim:"A3" },
+  { q:"你在群里一般是什么角色？", opts:["潜水观众","话痨","群主/管理员","气氛组","潜水然后突然发言"], dim:"So1" },
+  { q:"你更喜欢什么样的社交场合？", opts:["人越少越好","人越多越热闹","都行","线上社交","基本不社交"], dim:"So1" },
+  { q:"你在网上冲浪的状态是？", opts:["到处留言评论","默默点赞","只看不说","发表情包轰炸","主要看特定的几个博主"], dim:"So2" },
+  { q:"你的朋友圈/动态更新频率是？", opts:["每天都发","从不发","偶尔发","一个月一次","只发有趣的内容"], dim:"So2" },
+  { q:"你对热点事件的态度是？", opts:["必须发表意见","蹭热点","等反转再说","完全不在乎","吃瓜看热闹"], dim:"So3" },
+  { q:"你和家里人关系怎么样？", opts:["很亲密","经常吵架","客气但疏远","偶尔关心","相爱相杀"], dim:"So3" },
+  { q:"你每天睡眠时间是？", opts:["8小时以上","6-7小时","4-5小时","看手机心情","永远不够"], dim:"Ac1" },
+  { q:"你上课/工作的状态是？", opts:["全程认真听","边听边玩手机","完全不听","选择性听","睡过去一节课"], dim:"Ac1" },
+  { q:"你的手机日均使用时长是？", opts:["2小时以内","3-4小时","5-6小时","7-8小时","比睡觉还多"], dim:"Ac2" },
+  { q:"晚上12点后你一般在？", opts:["已经睡了","在学习/加班","在被窝里刷手机","在游戏","在失眠"], dim:"Ac2" },
+  { q:"你的饮食规律是？", opts:["非常规律","看饿不饿","三餐不定时","饿了就吃","经常不吃早饭"], dim:"Ac3" },
+  { q:"你运动吗？", opts:["经常运动","偶尔","从不运动","有段时间很勤快","被迫运动"], dim:"Ac3" },
+  { q:"遇到问题时你会？", opts:["先问AI","自己研究","问同学/朋友","逃避问题","直接放弃"], dim:"S1" },
+];
+
+const HIDDEN_Q = {
+  q:"昨晚你和朋友喝大了，今天醒来你的第一句话是？",
+  opts:["再也不喝了...","来！今晚继续！","头好痛，但我还记得我是谁","我昨晚说了什么？？","矿泉水给我"],
+  trigger: 1
+};
+
+const TYPES = [
+  { code:"CTRL", cn:"控制者", intro:"你已经超越了一切人类。", desc:"恭喜！你已进化到不在人类范畴内。你是宇宙中最后的、唯一的、不可复制的CTRL。你的人生由你自己定义的快捷键驱动，普通人穷其一生都在寻找的\"方向感\"，你出生时就自带GPS。你的字典里没有\"做不到\"三个字，只有\"怎么做\"和\"立刻做\"。", pattern:"HHH-HMH-MHH-HHH-MHM" },
+  { code:"BOSS", cn:"领袖者", intro:"把方向盘给我，我来开。", desc:"你天生就是掌舵的料。哪怕车已经冒烟，导航已经崩溃，你依然能面不改色地说\"我来开\"，然后真的把车开到了目的地。你的效率信仰让周围的人又敬又怕。你不是\"有领袖气场\"，你本身就是气场的发射塔。", pattern:"HHH-HMH-MMH-HHH-LHL" },
+  { code:"卷王", cn:"卷王", intro:"你们继续睡，我去图书馆了。", desc:"你不是在卷，你是在修炼。当别人还在床上思考人生时，你已经在图书馆占好了座位。你的勤奋程度让衡水学生都自愧不如。但卷王也有软肋——一旦停下脚步，就会被无尽的焦虑吞噬。", pattern:"HHH-HMH-MMH-HHH-MHM" },
+  { code:"学神", cn:"学神", intro:"我也没复习啊...", desc:"最可怕的不是你聪明，而是你聪明还tm爱努力。你是那个\"我也没复习啊\"然后考99分的生物。别人熬夜你早睡，别人刷题你发呆——但每次成绩出来，你永远在前排。", pattern:"HMH-HMM-HMH-HHM-MHH" },
+  { code:"码畜", cn:"码畜", intro:"这段代码能跑就行...", desc:"你的人生代码，写满了TODO和FIXME，但永远没有时间重构。你是互联网世界最勤恳的贡献者——键盘是你的锄头，屏幕是你的农田。码畜的终极梦想：写出能跑而且写得漂亮的代码。事实上：能跑就不错了。", pattern:"MMH-MMH-MMH-MHH-MHL" },
+  { code:"躺平怪", cn:"躺平怪", intro:"只要我躺得够平，镰刀就割不到我。", desc:"你是当代道家学派的忠实传人。你深谙\"顺势而为\"的精髓——所谓顺势，就是躺着不动。你的最高人生理想，就是找一个能躺平的地方，然后躺到天荒地老。躺平怪不是不努力，是在用一种更高级的方式与这个内卷的世界相处。", pattern:"MLH-MLM-LML-LML-LHM" },
+  { code:"话痨", cn:"话痨", intro:"我再说最后一句...", desc:"你的嘴巴比大脑运转得还快。你的社交耐力让传销讲师都自叹不如。群里有你没你，完全是两种气氛——有你在，永远不用担心冷场。话痨的独门绝技：一句话能说清的，非要说三句。", pattern:"HHL-HLH-HMH-HHM-MHH" },
+  { code:"社恐", cn:"社恐", intro:"我先走了...（已经悄悄溜了）", desc:"你能不出门就不出门，能发消息就不打电话，能打字就不语音。你的微信永远在线，但你的人永远不出现。社恐不是不想社交，是社交的能耗远大于收益。你在网络上可以是话痨，在现实中是透明人。", pattern:"LMM-LML-LLL-LLM-MLM" },
+  { code:"emo怪", cn:"emo怪", intro:"我好像有点难过...", desc:"你的情绪像上海四月的天气——上一秒晴天，下一秒雷暴。你是那种\"我没事\"然后发500字小作文的人。emo是你的常态，不emo才是偶尔。你的共情能力极强，能从一片落叶联想到宇宙的终极孤独。", pattern:"LHL-LML-LMH-MLM-LMH" },
+  { code:"乐子人", cn:"乐子人", intro:"哈哈哈哈哈哈哈", desc:"你是朋友圈的气氛组组长兼永动机。你的笑点低到地板，笑声能穿透三层楼板。你的存在让周围的人感到——生活也没那么糟糕嘛！你的快乐，是最珍贵的反向励志。", pattern:"HLH-HLL-HMM-HMM-MLH" },
+  { code:"高冷", cn:"高冷怪", intro:"哦。", desc:"你是那种发消息永远最后一个回，回了也是最少的。你不是不热情，是在用\"稀缺感\"保护自己。你的已读不回不是冷漠，是\"我看到了但今天不想回\"。高冷是你的人设，也是你最有效的社交过滤器。", pattern:"HHL-HMH-MMH-MMM-LHM" },
+  { code:"恋爱脑", cn:"恋爱脑", intro:"今天也是想他的一天～", desc:"你的大脑有51%在思考恋爱。你的情绪由对方的消息通知决定。你的学业/事业/自我成长？排在恋爱后面。恋爱脑的日常：刷到情感视频→想到某个人→emo两小时→发现对方根本没在意→自我修复→下一个轮回。", pattern:"MHH-MMH-HMH-HHM-HHL" },
+  { code:"单身狗", cn:"单身狗", intro:"没事，我一个人也挺好的。（真的）", desc:"你的感情状态是永远的\"等等吧\"。你把\"谈恋爱\"列入了\"等我有空了再做\"清单，和\"学驾照\"并列。你的单身不是因为挑剔，是因为缘分没到——或者你根本没主动去找。", pattern:"LML-LMH-LML-LLL-MLM" },
+  { code:"干饭人", cn:"干饭人", intro:"吃什么！去哪吃！现在就去！", desc:"你的生命因进食而精彩。你对食物的热情超越一切——学习可以摆烂，但饭必须好好吃。你是那种\"今天吃什么\"这个问题能思考两小时的人。你的外卖记录能出书。", pattern:"HMH-HMH-MMH-MHM-HHH" },
+  { code:"摸鱼王", cn:"摸鱼王", intro:"8小时工作制，我的工作只占2小时。", desc:"你是时间管理的艺术大师。你对\"如何在最短时间完成工作\"的研究比任何学术论文都透彻。你是那个在deadline前一小时完成平时需要三天的工作的人。", pattern:"MHL-MLH-LML-MMM-MHM" },
+  { code:"熬夜冠军", cn:"熬夜冠军", intro:"才凌晨2点，夜生活才刚刚开始。", desc:"你的作息与太阳背道而驰。你的生物钟比格林威治时间还混乱。白天是你休眠的夜晚，深夜是你觉醒的白天。你是那种\"明天一定早睡\"然后刷到凌晨4点的人。", pattern:"MHL-LMH-LMH-HHH-LHL" },
+  { code:"佛系", cn:"佛系人", intro:"都行，可以，没关系。", desc:"你对生活的态度是——放过它。你不争不抢不急不躁，天塌下来你也能躺平看风景。佛系不是摆烂，是对很多事情已经看开了。你的座右铭：地球离了我照样转，不如让它自己转。", pattern:"MML-MMM-HML-LMM-MML" },
+  { code:"富二代", cn:"小富帅", intro:"这个啊，随便买。", desc:"你的消费观是\"开心最重要\"。钱不是攒出来的，是用来花的。你是那种请客不问价格的人，你的大方让你的人缘极好。但从未体验过真正的匮乏，因此对金钱的敬畏也少了那么一点点。", pattern:"HHH-LMH-HMH-HHM-MHH" },
+  { code:"学渣", cn:"学渣", intro:"我这是全面发展！", desc:"你的学业是一片广阔的撒哈拉，但你在此中找到了自己的绿洲——也许是代码，也许是游戏，也许是睡觉。你并非不聪明，只是聪明没用在考试上。学渣的逆袭概率：取决于什么时候开窍。", pattern:"LHL-LLL-LMH-MLL-MLL" },
+  { code:"摆烂王", cn:"摆烂王", intro:"我已经烂到底了，还能更烂吗？", desc:"你是\"差不多得了\"文化的终极形态。你的口头禅是\"反正也没人在意\"。你已经躺平到了马里亚纳海沟最深处，还在研究能不能再躺平一点。摆烂王是当代年轻人的精神图腾。", pattern:"LLL-LML-LLL-LML-MLM" },
+  { code:"现充", cn:"现充怪", intro:"周末去哪玩？我约了人。", desc:"你的社交日程比课表还满。你的周末永远比工作日更累。你的存在感强到让人嫉妒。你是朋友圈里最活跃的那个，也是深夜独自emo时最孤独的那个。", pattern:"HHM-HLH-HMH-HHM-HHH" },
+  { code:"二次元", cn:"二刺猿", intro:"我老婆！", desc:"你在另一个世界找到了归属。那个世界没有内卷，只有热血、梦想和羁绊。你的精神户籍在霓虹，你的户口本上写着\"ACGN\"。你是那种能对着纸片人深情落泪的人。", pattern:"MML-HMM-MMH-HHL-MHM" },
+  { code:"emo", cn:"情绪怪", intro:"没事...（但其实很有事）", desc:"你的情绪是海浪，不是小河——波涛汹涌，起伏剧烈。你一天之内能经历别人一个月的情绪周期。你是高敏感的集合体，能捕捉到别人忽略的所有微妙的空气变化。", pattern:"LLH-LML-LMH-MLM-LMH" },
+  { code:"自律怪", cn:"自律狂", intro:"每天6点起，11点睡，我已经坚持了3天。", desc:"你是朋友圈里的\"卷王克星\"。你的日程表精确到每分钟，自律程度让闹钟都佩服。但自律怪也有软肋——一旦哪天没完成计划，那种挫败感比什么都没做还难受。", pattern:"HHH-HMH-MHH-HHM-MHH" },
+  { code:"废物", cn:"废物", intro:"我真的...是个废物吗？", desc:"你对自己有着极其清醒的认知——但这种清醒，反而成了枷锁。你不是真的废物，你是那个\"明明知道自己应该做什么但就是不做\"的人。废物不是你的本质，是你在某个阶段的暂时状态。你需要的不是骂自己，是先动起来。", pattern:"LLL-LML-LLL-LLL-MLL" },
+  { code:"HHHH", cn:"傻乐者", intro:"哈哈哈哈哈哈哈哈哈！", desc:"由于你的脑回路实在过于清奇，标准人格库已经全面崩溃，无法为您匹配到任何一种正经人格。恭喜您，您就是那个让算法失效的人。您的唯一特质就是：哈哈哈哈哈哈哈！", pattern:"MMMM", fallback:true },
+  { code:"DRUNK", cn:"酒神", intro:"再来一杯！", desc:"你体内流淌的不是血液，是酒精和故事。你是饭桌上的灵魂人物，是朋友聚会的气氛高潮，你是那个喝到高处然后开始讲人生哲学的人。酒神警告：喝时一时爽，一直喝一直爽，但钱包和身体会记仇的。", pattern:"HHHH", hidden:true },
+];
+
+let currentQ = 0;
+let answers = [];
+let hiddenTrigger = false;
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function startTest() {
+  currentQ = 0; answers = []; hiddenTrigger = false;
+  document.getElementById('start-screen').style.display = 'none';
+  document.getElementById('question-screen').style.display = 'block';
+  showQuestion();
+}
+
+function showQuestion() {
+  const q = QUESTIONS[currentQ];
+  document.getElementById('qnum').textContent = `第 ${currentQ + 1} 题 · ${q.dim}维度`;
+  document.getElementById('question-text').textContent = q.q;
+  document.getElementById('progress-label').textContent = `${currentQ + 1} / ${QUESTIONS.length}`;
+  document.getElementById('progress-fill').style.width = `${(currentQ / QUESTIONS.length) * 100}%`;
+  const optsEl = document.getElementById('options');
+  optsEl.innerHTML = '';
+  const shuffled = q.opts.map((text, i) => ({ text, score: i + 1 }));
+  shuffled.forEach(opt => {
+    const btn = document.createElement('button');
+    btn.className = 'option';
+    btn.textContent = opt.text;
+    btn.onclick = () => { document.querySelectorAll('#options .option').forEach(b => b.classList.remove('selected')); btn.classList.add('selected'); answers[currentQ] = { dim: q.dim, score: opt.score }; document.getElementById('next-btn').disabled = false; };
+    optsEl.appendChild(btn);
+  });
+  document.getElementById('next-btn').disabled = true;
+  const card = document.getElementById('question-screen').querySelector('.card');
+  card.classList.remove('fade-in'); void card.offsetWidth; card.classList.add('fade-in');
+}
+
+function nextQuestion() {
+  currentQ++;
+  if (currentQ >= QUESTIONS.length) { showHiddenQ(); return; }
+  showQuestion();
+}
+
+function showHiddenQ() {
+  document.getElementById('question-screen').style.display = 'none';
+  document.getElementById('hidden-screen').style.display = 'block';
+  document.getElementById('hidden-q-text').textContent = HIDDEN_Q.q;
+  const optsEl = document.getElementById('hidden-options');
+  optsEl.innerHTML = '';
+  HIDDEN_Q.opts.forEach((text, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option';
+    btn.textContent = text;
+    btn.onclick = () => {
+      document.querySelectorAll('#hidden-options .option').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      if (i === HIDDEN_Q.trigger) hiddenTrigger = true;
+      document.getElementById('hidden-next-btn').disabled = false;
+    };
+    optsEl.appendChild(btn);
+  });
+  document.getElementById('hidden-next-btn').disabled = true;
+  const card = document.getElementById('hidden-screen').querySelector('.card');
+  card.classList.remove('fade-in'); void card.offsetWidth; card.classList.add('fade-in');
+}
+
+function calculateAndShowResult() {
+  const dimMap = {};
+  const dimOrder = ['S1','S2','S3','E1','E2','E3','A1','A2','A3','Ac1','Ac2','Ac3','So1','So2','So3'];
+  QUESTIONS.forEach((q, i) => {
+    if (!answers[i]) return;
+    const { dim, score } = answers[i];
+    if (!dimMap[dim]) dimMap[dim] = [];
+    dimMap[dim].push(score);
+  });
+  const dimAvg = {};
+  dimOrder.forEach(d => {
+    if (dimMap[d]) dimAvg[d] = dimMap[d].reduce((a,b) => a+b, 0) / dimMap[d].length;
+  });
+
+  let bestType = null, bestMatch = 0;
+  if (hiddenTrigger) {
+    bestType = TYPES.find(t => t.hidden && t.code === 'DRUNK');
+  } else {
+    TYPES.forEach(t => {
+      if (t.hidden || t.fallback) return;
+      const patVals = { H: 2.5, M: 2, L: 1.5 };
+      const pParts = t.pattern.split('-');
+      let score = 0;
+      let valid = true;
+      for (let i = 0; i < dimOrder.length && i < pParts.length; i++) {
+        const d = dimOrder[i];
+        if (dimAvg[d]) {
+          const pVal = patVals[pParts[i]] || 2;
+          score += 3 - Math.abs(dimAvg[d] - pVal);
+        }
+      }
+      if (score > bestMatch) { bestMatch = score; bestType = t; }
+    });
+    if (bestMatch < 12) bestType = TYPES.find(t => t.fallback);
+  }
+
+  const maxPossible = dimOrder.length * 3;
+  const matchPct = Math.round((bestMatch / maxPossible) * 100);
+
+  document.getElementById('start-screen').style.display = 'none';
+  document.getElementById('question-screen').style.display = 'none';
+  document.getElementById('hidden-screen').style.display = 'none';
+  document.getElementById('result-screen').style.display = 'block';
+  document.getElementById('result-type').textContent = `${bestType.code} ${bestType.cn}`;
+  document.getElementById('result-match').textContent = `系统匹配度 ${Math.max(60, matchPct + 30)}%`;
+  document.getElementById('result-desc').textContent = bestType.desc;
+
+  const dimsEl = document.getElementById('dimensions');
+  dimsEl.innerHTML = '';
+  dimOrder.forEach(d => {
+    if (!dimAvg[d]) return;
+    const pct = Math.round((dimAvg[d] / 5) * 100);
+    dimsEl.innerHTML += `<div class="dim"><div class="dim-name">${d}维度</div><div class="dim-bar"><div class="dim-fill" style="width:${pct}%"></div></div><div class="dim-val">${dimAvg[d].toFixed(1)}</div></div>`;
+  });
+
+  const card = document.getElementById('result-screen');
+  card.classList.remove('fade-in'); void card.offsetWidth; card.classList.add('fade-in');
+}
+
+function finishHidden() { calculateAndShowResult(); }
+
+function restart() {
+  document.getElementById('result-screen').style.display = 'none';
+  document.getElementById('start-screen').style.display = 'block';
+}
+
+function shareResult() {
+  const type = document.getElementById('result-type').textContent;
+  const text = `我刚测了曹超TI，人格是【${type}】！你也来试试？`;
+  if (navigator.share) {
+    navigator.share({ title: '曹超TI', text });
+  } else {
+    navigator.clipboard.writeText(text + ' https://caochao-ti.com');
+    alert('链接已复制到剪贴板！');
+  }
+}
+</script>
+</body>
+</html>
